@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Merchant House &amp; Settlement</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Icon" width="40" height="40" style="border-radius:10px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/activate">Switch Account</a>
+        <a class="nav-link active" href="/merchant.html">Merchant Portal</a>
+        <a class="nav-link" href="/qr.html">Store QR Pay</a>
+        <a class="nav-link" href="/terminal.html">Pay Terminal</a>
+        <a class="nav-link" href="/database.html">Admin</a>
+        <button id="logoutBtn" class="nav-btn" type="button">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="classic-page-hero">
+      <span class="editorial-kicker">Merchant Administration</span>
+      <h1>Settlement House &amp; Requests</h1>
+      <p>Issue formal NR token payment requests, review settled transactions, and process audited demonstration refunds.</p>
+    </div>
+
+    <div id="merchantAlert" class="alert hidden"></div>
+
+    <div class="grid-equal" style="margin-bottom: 22px;">
+      <section class="card">
+        <h2>Merchant Business Profile</h2>
+        <div class="kv-list">
+          <div class="kv-item">
+            <span class="kv-label">Store / Business Name</span>
+            <span class="kv-val" id="mName">Loading...</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Merchant ID</span>
+            <span class="kv-val mono" id="mId">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Category</span>
+            <span class="kv-val" id="mCategory">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Business Email</span>
+            <span class="kv-val mono" id="mEmail">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Masked Contact Mobile</span>
+            <span class="kv-val mono" id="mMobile">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Masked GSTIN</span>
+            <span class="kv-val mono" id="mGstin">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Ledger Reference</span>
+            <span class="kv-val mono" id="mProvRef">-</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Merchant NR Settlement Wallet</h2>
+        <div class="wallet-hero">
+          <div class="wallet-hero-label">Available Merchant NR Earnings</div>
+          <div class="wallet-hero-amount mono" id="mWalletBalance">0.00 NR</div>
+          <div style="font-size:0.82rem; color:#D9D2C4;">
+            Customer NR demonstration token settlements post directly to this ledger.
+          </div>
+        </div>
+
+        <div class="card-subtle">
+          <h3>POS Checkout Tip</h3>
+          <p style="margin:0 0 10px; font-size:0.86rem; color:var(--muted);">
+            Have a customer select <strong id="mPosName">your store</strong> on the FacePay Terminal (on this device or another device) and confirm with a gesture to watch NR coins arrive here in real time.
+          </p>
+          <div class="btn-row">
+            <button type="button" id="refreshMerchantBtn" class="btn btn-outline">
+              Refresh Incoming NR Payments
+            </button>
+            <a href="/qr.html" class="btn btn-primary">Generate Store QR</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-bottom: 22px;">
+      <h2>Generate Customer Payment Request</h2>
+      <form id="merchReqForm" class="grid-equal" style="align-items:end; margin-bottom:14px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="mReqAmount">Amount (NR Demo Tokens)</label>
+          <input id="mReqAmount" type="number" min="1" max="25000" step="1" value="100" required>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="mReqNote">Order / Bill Note</label>
+          <input id="mReqNote" type="text" maxlength="120" placeholder="e.g. Coffee &amp; Sandwich">
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <button type="submit" id="mCreateReqBtn" class="btn btn-primary">Create Payment Request</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Amount</th>
+              <th>Note</th>
+              <th>Status</th>
+              <th>Created (UTC)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="mReqBody">
+            <tr><td colspan="6" style="color:var(--muted);">No payment requests yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 22px;">
+      <h2>Incoming Customer NR Payments</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Customer</th>
+              <th>Customer Wallet</th>
+              <th>Tokens Received</th>
+              <th>Gesture</th>
+              <th>Status</th>
+              <th>Time (UTC)</th>
+              <th>Refund</th>
+            </tr>
+          </thead>
+          <tbody id="mTxnBody">
+            <tr><td colspan="8" style="color:var(--muted);">Loading incoming payments...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Merchant Security &amp; Settlement Logs</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Event Type</th>
+              <th>Result</th>
+              <th>Detail</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="mAuditBody">
+            <tr><td colspan="5" style="color:var(--muted);">Loading merchant audit logs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/merchant.js"></script>
+</body>
+</html>

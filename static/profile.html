@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Security &amp; Biometric Governance</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Icon" width="42" height="42" style="border-radius:11px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/terminal.html">Scan &amp; Pay</a>
+        <a class="nav-link" href="/qr.html">QR Pay</a>
+        <a class="nav-link" href="/dashboard.html">Wallet</a>
+        <a class="nav-link active" href="/profile.html">Profile</a>
+        <a class="nav-link" href="/enroll.html">Face Enroll</a>
+        <a class="nav-link" href="/database.html">Admin</a>
+        <button id="logoutBtn" class="nav-btn" type="button">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="classic-page-hero">
+      <span class="editorial-kicker">Account Governance</span>
+      <h1>Profile &amp; Biometric Controls</h1>
+      <p>Manage your registered display name, preferred palm mode, confirmation gesture, and account security notifications.</p>
+    </div>
+
+    <div id="profileAlert" class="alert hidden"></div>
+
+    <div class="grid-equal" style="margin-bottom:22px;">
+      <!-- Identity & Biometric Status -->
+      <section class="card">
+        <div style="display:flex; gap:14px; align-items:center; margin-bottom:16px;">
+          <img id="profAvatar" src="" alt="Profile Avatar" width="64" height="64" style="border-radius:16px;">
+          <div>
+            <span class="badge badge-ok" id="profKycBadge">KYC CHECK</span>
+            <h1 style="margin:4px 0 2px; font-size:1.35rem;" id="profNameHeading">Loading...</h1>
+            <div class="mono" style="font-size:0.82rem; color:var(--muted);" id="profUserId">-</div>
+          </div>
+        </div>
+
+        <div class="kv-list" style="margin-bottom:16px;">
+          <div class="kv-item">
+            <span class="kv-label">Masked Mobile</span>
+            <span class="kv-val mono" id="profMobile">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Date of Birth</span>
+            <span class="kv-val mono" id="profDob">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Aadhaar Vault</span>
+            <span class="kv-val mono" id="profAadhaar">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Face Template</span>
+            <span class="kv-val" id="profBioStatus">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Palm &amp; Gesture</span>
+            <span class="kv-val mono" id="profFactors">-</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <a href="/enroll.html" class="btn btn-primary">Re-Enroll Face</a>
+          <button type="button" id="profRevokeBioBtn" class="btn btn-danger hidden">Revoke Biometrics</button>
+          <a href="/qr.html" class="btn btn-outline">My Receive QR</a>
+        </div>
+      </section>
+
+      <!-- Security Preferences Update Form -->
+      <section class="card">
+        <h2>Security &amp; Preferences</h2>
+        <form id="profileUpdateForm" novalidate>
+          <div class="field">
+            <label for="profNameInput">Display Name</label>
+            <input id="profNameInput" type="text" required minlength="2">
+          </div>
+
+          <div class="field">
+            <label for="profGestureSelect">Registered Payment Confirmation Gesture</label>
+            <select id="profGestureSelect">
+              <option value="OPEN_PALM">Open Palm &mdash; Start payment mode</option>
+              <option value="THUMBS_UP">Thumbs Up &mdash; Confirm action</option>
+              <option value="VICTORY_SIGN">Peace Sign &mdash; Open history</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="profPalmModeSelect">Preferred Palm Mode</label>
+            <select id="profPalmModeSelect">
+              <option value="CAMERA">Live Camera Frame + Sensor Fallback</option>
+              <option value="SENSOR">Palm Sensor Impression (Mobile Pad)</option>
+            </select>
+          </div>
+
+          <div class="card-subtle" style="margin-bottom:14px;">
+            <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px;">Change Password (Optional)</div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="profCurrPw">Current Password</label>
+              <input id="profCurrPw" type="password" autocomplete="current-password" placeholder="Required only if setting a new password">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="profNewPw">New Password</label>
+              <input id="profNewPw" type="password" autocomplete="new-password" minlength="6" placeholder="Minimum 6 characters">
+            </div>
+          </div>
+
+          <button type="submit" id="profSaveBtn" class="btn btn-emerald">Save Security Changes</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Personal Security Alerts -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Account Security Alerts</h2>
+          <div style="font-size:0.82rem; color:var(--muted);">Real-time notifications for high-value transfers, spoof blocks, and biometric actions.</div>
+        </div>
+        <button type="button" id="refreshProfAlertsBtn" class="btn btn-outline">Refresh Alerts</button>
+      </div>
+      <div id="profAlertsList" class="account-cards"></div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

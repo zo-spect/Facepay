@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Step II: Identity Vault</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Icon" width="40" height="40" style="border-radius:10px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/activate">Login</a>
+        <a class="nav-link active" href="/kyc.html">KYC</a>
+        <a class="nav-link" href="/enroll.html">Enroll</a>
+        <a class="nav-link" href="/terminal.html">Scan &amp; Pay</a>
+        <a class="nav-link" href="/qr.html">QR Pay</a>
+        <a class="nav-link" href="/dashboard.html">Wallet</a>
+        <a class="nav-link" href="/profile.html">Profile</a>
+        <a class="nav-link" href="/database.html">Admin</a>
+        <button id="logoutBtn" class="nav-btn" type="button">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="classic-page-hero">
+      <span class="editorial-kicker">Step II &mdash; Identity Verification</span>
+      <h1>Encrypted Aadhaar Vault</h1>
+      <p>Your twelve-digit Aadhaar number is verified via the Verhoeff checksum, encrypted at rest, and never stored in plaintext.</p>
+    </div>
+    <div class="grid-2">
+      <section class="card">
+        <h1>Aadhaar KYC &amp; Secure Vault Storage</h1>
+        <p class="lead">
+          Submit your 12-digit Aadhaar number. It is validated using the Verhoeff checksum, encrypted at rest, and activates your <strong>NR Token Wallet</strong> pre-loaded with <strong>1,000 NR</strong> coins (no bank account linking needed).
+        </p>
+
+        <div id="kycAlert" class="alert hidden"></div>
+
+        <div id="verifiedBanner" class="card-subtle hidden" style="margin-bottom: 18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <strong style="color: var(--emerald);">KYC Verified &amp; Stored in Encrypted Vault</strong>
+            <span class="badge badge-ok" id="kycRefBadge">KYC-SIM</span>
+          </div>
+          <div class="kv-list">
+            <div class="kv-item">
+              <span class="kv-label">Masked Aadhaar</span>
+              <span class="kv-val mono" id="maskedAadhaarVal">XXXX-XXXX-XXXX</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Token Wallet Activated</span>
+              <span class="kv-val mono" id="linkedCountVal">1,000.00 NR</span>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: 14px;">
+            <a href="/enroll.html" class="btn btn-emerald">Proceed to Face Enrollment &rarr;</a>
+            <a href="/terminal.html" class="btn btn-outline">Open Payment Terminal</a>
+          </div>
+        </div>
+
+        <form id="kycForm" novalidate>
+          <div class="field">
+            <label for="aadhaarInput">12-Digit Aadhaar Number</label>
+            <div class="input-row">
+              <input
+                id="aadhaarInput"
+                name="aadhaar"
+                type="password"
+                inputmode="numeric"
+                maxlength="14"
+                placeholder="XXXX XXXX XXXX"
+                autocomplete="off"
+                required
+              >
+              <button type="button" id="toggleAadhaarBtn" class="btn btn-outline" title="Show or hide Aadhaar">
+                Show
+              </button>
+            </div>
+            <div class="hint" id="verhoeffHint">
+              Enter 12 digits (Verhoeff checksum is verified before encryption).
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input id="consentCheckbox" type="checkbox" required>
+            <label for="consentCheckbox" style="margin:0; font-weight:500; cursor:pointer;">
+              I give explicit consent for simulated KYC verification and encrypted vault storage of my Aadhaar token to activate my 1,000 NR Token Wallet.
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" id="kycSubmitBtn" class="btn btn-primary">
+              Verify &amp; Store in Secure Vault &rarr;
+            </button>
+            <button type="button" id="genDemoAadhaarBtn" class="btn btn-outline">
+              Generate Valid Demo Aadhaar
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="card">
+        <h2>Session &amp; Vault Protection</h2>
+        <div class="kv-list" style="margin-bottom: 16px;">
+          <div class="kv-item">
+            <span class="kv-label">Enrolled Name</span>
+            <span class="kv-val" id="userNameVal">Loading...</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Masked Mobile</span>
+            <span class="kv-val mono" id="userMobileVal">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Date of Birth</span>
+            <span class="kv-val mono" id="userDobVal">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">KYC Status</span>
+            <span class="kv-val" id="userKycStatus">-</span>
+          </div>
+        </div>
+
+        <div class="card-subtle">
+          <h3>Database Security Guarantees</h3>
+          <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--muted);">
+            <li>Raw Aadhaar is <strong>never saved in plaintext</strong> in SQLite.</li>
+            <li>Stored as <strong>HMAC-SHA256</strong> digest + <strong>Encrypt-then-MAC</strong> ciphertext.</li>
+            <li>Only masked last-4 digits (<span class="mono">XXXX-XXXX-1234</span>) and <span class="mono">kyc_reference</span> are surfaced to the UI.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/kyc.js"></script>
+</body>
+</html>

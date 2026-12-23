@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Private Biometric Activation</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Logo" width="44" height="44" style="border-radius:12px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link active" href="/activate">Activate</a>
+        <a class="nav-link" href="/terminal.html">Scan &amp; Pay</a>
+        <a class="nav-link" href="/qr.html">QR Pay</a>
+        <a class="nav-link" href="/dashboard.html">Wallet</a>
+        <a class="nav-link" href="/profile.html">Profile</a>
+        <a class="nav-link" href="/database.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 840px;">
+    <div class="classic-page-hero">
+      <span class="editorial-kicker">Biometric Activation</span>
+      <h1>Discreet Identity Verification</h1>
+      <p>Authenticate your account using your mobile record, verified credentials, and three distinct biometric modalities before entering the FacePay ledger.</p>
+    </div>
+
+    <section class="card">
+      <div class="gateway-hero">
+        <div class="gateway-brand-lockup">
+          <div class="gateway-logo-wrap">
+            <img src="/assets/facepay-icon.svg" alt="FacePay Crest" width="56" height="56" style="display:block;">
+          </div>
+          <div>
+            <h2 style="margin:0 0 2px; border:none; padding:0; font-size:1.38rem;">Activation Gateway</h2>
+            <p class="lead" style="margin:0; font-size:0.84rem;">
+              Establish a signed session for private terminal access.
+            </p>
+          </div>
+        </div>
+        <div class="gateway-address-pill" id="gatewayAddressPill" title="Active FacePay Gateway Address">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="gatewayAddressText">localhost:8550/activate</span>
+        </div>
+      </div>
+
+      <div class="role-tabs" role="tablist" aria-label="Account Type">
+        <button type="button" id="tabCustomer" class="role-tab active" role="tab" aria-selected="true">
+          Customer Activation
+        </button>
+        <button type="button" id="tabMerchant" class="role-tab" role="tab" aria-selected="false">
+          Merchant Portal
+        </button>
+      </div>
+
+      <div id="loginAlert" class="alert hidden"></div>
+
+      <!-- Customer Login / New Login -->
+      <form id="customerForm" novalidate>
+        <div class="sub-tabs" role="tablist" aria-label="Customer Login Type">
+          <button type="button" id="custModeReturning" class="sub-tab active">
+            Existing Customer
+          </button>
+          <button type="button" id="custModeNew" class="sub-tab">
+            New Enrollment
+          </button>
+        </div>
+
+        <div class="field hidden" id="custNameFieldGroup">
+          <label for="nameInput">Full Name</label>
+          <input id="nameInput" name="name" type="text" placeholder="e.g. Aarav Sharma" autocomplete="name">
+        </div>
+
+        <div class="grid-equal" style="gap:14px;">
+          <div class="field">
+            <label for="mobileInput">Mobile Number (10 digits)</label>
+            <input
+              id="mobileInput"
+              name="mobile"
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder="e.g. 9876543210"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="dobInput">Date of Birth</label>
+            <input id="dobInput" name="dob" type="date" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="custPasswordInput" id="custPwLabel">Security Password</label>
+          <div class="input-row">
+            <input
+              id="custPasswordInput"
+              name="password"
+              type="password"
+              minlength="6"
+              placeholder="Minimum 6 characters"
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" id="toggleCustPwBtn" class="btn btn-outline">Show</button>
+          </div>
+        </div>
+
+        <!-- Multi-Modal Biometric Activation Suite: Palm · Face · Gesture -->
+        <div class="activation-suite" aria-label="Biometric Activation Mode">
+          <div class="activation-header">
+            <div class="activation-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2L4 6V12C4 16.97 7.41 21.62 12 23C16.59 21.62 20 16.97 20 12V6L12 2Z" stroke="#17243A" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M9 12L11 14L15.5 9.5" stroke="#B08D57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Biometric Activation Suite</span>
+            </div>
+            <span class="activation-readiness" id="activationReadinessBadge">0/3 Modes Armed</span>
+          </div>
+
+          <!-- 3-Mode Selector Tiles -->
+          <div class="mode-selector-grid" role="tablist" aria-label="Activation Modes">
+            <button type="button" id="modeTilePalm" class="mode-tile is-selected" data-mode="palm" role="tab" aria-selected="true">
+              <div class="mode-tile-top">
+                <span class="mode-tile-label">I. Palm Verification</span>
+                <span class="mode-tile-status" id="palmBadge">Idle</span>
+              </div>
+              <span class="mode-tile-sub">Geometry &amp; handedness</span>
+            </button>
+
+            <button type="button" id="modeTileFace" class="mode-tile" data-mode="face" role="tab" aria-selected="false">
+              <div class="mode-tile-top">
+                <span class="mode-tile-label">II. Facial Profile</span>
+                <span class="mode-tile-status" id="faceBadge">Idle</span>
+              </div>
+              <span class="mode-tile-sub">Landmarks &amp; liveness</span>
+            </button>
+
+            <button type="button" id="modeTileGesture" class="mode-tile" data-mode="gesture" role="tab" aria-selected="false">
+              <div class="mode-tile-top">
+                <span class="mode-tile-label">III. Hand Gesture</span>
+                <span class="mode-tile-status" id="gestureBadge">Idle</span>
+              </div>
+              <span class="mode-tile-sub">Intentional confirmation</span>
+            </button>
+          </div>
+
+          <!-- Panel: PALM ACTIVATION -->
+          <div id="panelPalm" class="activation-panel">
+            <div class="scanner-stage">
+              <div class="scanner-pad" id="palmScannerPad">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M21 34V18M27 30V13M33 29V12M39 31V15M45 36V22" stroke="#B08D57" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M16 36C16 31 20 31 21 35V42C21 49 27 54 34 54C42 54 47 48 47 40V32" stroke="#F5F0E6" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M27 42C29.5 39.5 35.5 39.5 39 42" stroke="#B08D57" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+                </svg>
+                <video id="loginPalmVideo" autoplay muted playsinline class="hidden"></video>
+                <canvas id="loginPalmCanvas" class="gesture-overlay-canvas hidden"></canvas>
+                <div class="beam" aria-hidden="true"></div>
+              </div>
+              <div class="scanner-meta">
+                <h3 id="palmStatusTitle">Palm Activation Ready</h3>
+                <p id="palmStatusHint">
+                  Activate your biometric palm impression via sensor sweep or live webcam capture.
+                </p>
+                <div class="activation-progress-track">
+                  <div class="activation-progress-fill" id="palmProgressFill"></div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" id="scanPalmPadBtn" class="btn btn-primary">
+                    Activate Palm Sensor
+                  </button>
+                  <button type="button" id="camPalmBtn" class="btn btn-outline">
+                    Live Cam Palm
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: FACE ACTIVATION -->
+          <div id="panelFace" class="activation-panel hidden">
+            <div class="scanner-stage">
+              <div class="scanner-pad" id="faceScannerPad">
+                <svg width="66" height="66" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M13 21V15C13 13.3 14.3 12 16 12H22M42 12H48C49.7 12 51 13.3 51 15V21M13 43V49C13 50.7 14.3 52 16 52H22M42 52H48C49.7 52 51 50.7 51 49V43" stroke="#B08D57" stroke-width="1.8" stroke-linecap="round"/>
+                  <ellipse cx="32" cy="32" rx="12" ry="15" stroke="#F5F0E6" stroke-width="1.8" stroke-dasharray="4 3"/>
+                  <circle cx="27" cy="29" r="1.8" fill="#F5F0E6"/>
+                  <circle cx="37" cy="29" r="1.8" fill="#F5F0E6"/>
+                  <path d="M27.5 38C29.5 40.5 34.5 40.5 36.5 38" stroke="#B08D57" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <video id="loginFaceVideo" autoplay muted playsinline class="hidden"></video>
+                <canvas id="loginFaceCanvas" class="gesture-overlay-canvas hidden"></canvas>
+                <div class="scanner-pad-overlay hidden" id="faceReticleOverlay"></div>
+                <div class="beam" aria-hidden="true"></div>
+              </div>
+              <div class="scanner-meta">
+                <h3 id="faceStatusTitle">Face Activation Ready</h3>
+                <p id="faceStatusHint">
+                  Run a multi-frame face liveness activation or open live webcam to arm facial auth.
+                </p>
+                <div class="activation-progress-track">
+                  <div class="activation-progress-fill" id="faceProgressFill"></div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" id="scanFaceSensorBtn" class="btn btn-primary">
+                    Activate Face Scan
+                  </button>
+                  <button type="button" id="camFaceBtn" class="btn btn-outline">
+                    Live Cam Face
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: GESTURE ACTIVATION -->
+          <div id="panelGesture" class="activation-panel hidden">
+            <div class="gesture-step-header">
+              <div class="gesture-step-title">Select a Confirmation Gesture</div>
+              <span class="gesture-step-chip" id="gestureTargetBadge">None selected</span>
+            </div>
+
+            <div class="gesture-grid" id="gestureChipRow">
+              <div class="gesture-card gesture-chip" data-gesture="OPEN_PALM" role="button" tabindex="0" aria-pressed="false">
+                <div class="gesture-thumb-slot" data-svg-for="OPEN_PALM"></div>
+                <div class="gesture-card-body">
+                  <span class="gesture-card-title">Open Palm</span>
+                  <span class="gesture-card-sub">Start payment mode</span>
+                  <button type="button" class="gesture-select-btn" data-select-gesture="OPEN_PALM">Select</button>
+                </div>
+              </div>
+
+              <div class="gesture-card gesture-chip" data-gesture="THUMBS_UP" role="button" tabindex="0" aria-pressed="false">
+                <div class="gesture-thumb-slot" data-svg-for="THUMBS_UP"></div>
+                <div class="gesture-card-body">
+                  <span class="gesture-card-title">Thumbs Up</span>
+                  <span class="gesture-card-sub">Confirm the selected action</span>
+                  <button type="button" class="gesture-select-btn" data-select-gesture="THUMBS_UP">Select</button>
+                </div>
+              </div>
+
+              <div class="gesture-card gesture-chip" data-gesture="CLOSED_FIST" role="button" tabindex="0" aria-pressed="false">
+                <div class="gesture-thumb-slot" data-svg-for="CLOSED_FIST"></div>
+                <div class="gesture-card-body">
+                  <span class="gesture-card-title">Closed Fist</span>
+                  <span class="gesture-card-sub">Cancel the operation</span>
+                  <button type="button" class="gesture-select-btn" data-select-gesture="CLOSED_FIST">Select</button>
+                </div>
+              </div>
+
+              <div class="gesture-card gesture-chip" data-gesture="VICTORY_SIGN" role="button" tabindex="0" aria-pressed="false">
+                <div class="gesture-thumb-slot" data-svg-for="VICTORY_SIGN"></div>
+                <div class="gesture-card-body">
+                  <span class="gesture-card-title">Peace Sign</span>
+                  <span class="gesture-card-sub">Open transaction history</span>
+                  <button type="button" class="gesture-select-btn" data-select-gesture="VICTORY_SIGN">Select</button>
+                </div>
+              </div>
+            </div>
+
+            <input type="hidden" id="selectedGestureInput" value="">
+
+            <!-- Dynamic Demonstration + Live Camera Verification Stage -->
+            <div id="gestureVerifyStage" class="gesture-verify-stage hidden">
+              <div class="gesture-stage-grid">
+                <!-- Live Webcam Preview with Real-Time Green Guide & Landmarks Canvas -->
+                <div class="gesture-cam-col">
+                  <div class="gesture-cam-frame" id="gestureCamFrame">
+                    <video id="loginGestureVideo" autoplay muted playsinline></video>
+                    <canvas id="loginGestureCanvas" class="gesture-overlay-canvas"></canvas>
+                    <div class="gesture-cam-placeholder" id="gestureCamPlaceholder">
+                      <div class="gesture-spinner" id="gestureCamSpinner"></div>
+                      <div id="gestureCamPlaceholderText">Select a gesture to open camera</div>
+                    </div>
+                    <div class="gesture-verified-flash hidden" id="gestureVerifiedFlash" aria-hidden="true">
+                      <div class="gesture-verified-check">&#10003;</div>
+                      <span>VERIFIED</span>
+                    </div>
+                  </div>
+
+                  <div class="field hidden" id="gestureCamSelectWrap" style="margin:8px 0 0;">
+                    <label for="gestureCamSelect" style="font-size:0.76rem; margin-bottom:4px;">Camera Device</label>
+                    <select id="gestureCamSelect" style="padding:7px 10px; font-size:0.82rem;"></select>
+                  </div>
+
+                  <div id="gestureCamError" class="alert alert-error hidden" style="margin:8px 0 0; font-size:0.82rem;"></div>
+
+                  <div class="gesture-cam-actions">
+                    <button type="button" id="gestureRetryCamBtn" class="btn btn-outline gesture-mini-btn hidden">
+                      Retry Camera
+                    </button>
+                    <button type="button" id="gestureRestartVerifyBtn" class="btn btn-outline gesture-mini-btn hidden">
+                      Re-verify
+                    </button>
+                    <button type="button" id="gestureStopCamBtn" class="btn btn-outline gesture-mini-btn hidden">
+                      Stop Camera
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Dynamic Expected Gesture Demo + Finger Guide + Live Telemetry -->
+                <div class="gesture-demo-col">
+                  <div class="gesture-demo-card">
+                    <div class="gesture-demo-top">
+                      <div class="gesture-demo-svg" id="gestureDemoSvg"></div>
+                      <div>
+                        <div class="gesture-demo-kicker">Expected Gesture</div>
+                        <div class="gesture-demo-name" id="gestureDemoName">Select a gesture</div>
+                        <div class="gesture-demo-hold" id="gestureDemoHold">Hold steady to verify</div>
+                      </div>
+                    </div>
+                    <p class="gesture-demo-instr" id="gestureDemoInstruction">
+                      Place your hand inside the green frame.
+                    </p>
+                    <div class="gesture-finger-rule" id="gestureDemoFingerGuide"></div>
+                  </div>
+
+                  <div class="gesture-status-card" id="gestureStatusCard" data-state="IDLE">
+                    <div class="gesture-status-head">
+                      <span class="gesture-status-dot" aria-hidden="true"></span>
+                      <span class="gesture-status-text" id="gestureStatusText">Place your hand in the camera frame.</span>
+                    </div>
+                    <div class="gesture-position-hint" id="gesturePositionHint">
+                      Keep your hand centered inside the green neon frame with good lighting.
+                    </div>
+                    <div class="activation-progress-track gesture-progress-track">
+                      <div class="activation-progress-fill gesture-progress-fill" id="gestureProgressFill"></div>
+                    </div>
+                    <div class="gesture-telemetry-row">
+                      <span id="gestureDetectedReadout">Detected: &mdash;</span>
+                      <span id="gestureProgressPct">0%</span>
+                    </div>
+                    <div class="gesture-finger-pills" id="gestureFingerPills" aria-label="Detected finger states">
+                      <span class="finger-pill" data-finger="thumb">Thumb</span>
+                      <span class="finger-pill" data-finger="index">Index</span>
+                      <span class="finger-pill" data-finger="middle">Middle</span>
+                      <span class="finger-pill" data-finger="ring">Ring</span>
+                      <span class="finger-pill" data-finger="pinky">Pinky</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gesture-footer-row">
+              <div class="hint" id="gestureSelectedHint" style="color:var(--muted); font-size:0.8rem; margin:0;">
+                Choose one of the four gestures above to start live camera verification.
+              </div>
+              <button type="button" id="gestureNextBtn" class="btn btn-emerald gesture-next-btn" disabled>
+                NEXT &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div class="activation-footer-bar">
+            <span id="activationTelemetry">Palm: Idle &middot; Face: Idle &middot; Gesture: Idle</span>
+            <button type="button" id="activateAllDemoBtn" class="chip" style="border-color:rgba(176,141,87,0.7); color:#17243A;">
+              Prepare All Modes
+            </button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary">
+            Verify &amp; Enter &rarr;
+          </button>
+          <button type="button" id="fillDemoLoginBtn" class="btn btn-outline">
+            Fill Demo Login
+          </button>
+        </div>
+      </form>
+
+      <!-- Merchant Login / New Merchant Login -->
+      <form id="merchantForm" class="hidden" novalidate>
+        <div class="sub-tabs">
+          <button type="button" id="merchModeSignIn" class="sub-tab active">Login</button>
+          <button type="button" id="merchModeRegister" class="sub-tab">New Merchant</button>
+        </div>
+
+        <div id="merchLoginFields">
+          <div class="field">
+            <label for="merchIdentifierInput">Merchant ID or Business Email</label>
+            <input id="merchIdentifierInput" type="text" placeholder="e.g. MERCH-CAFE-01 or cafe@facepay.local">
+          </div>
+        </div>
+
+        <div id="merchRegisterFields" class="hidden">
+          <div class="field">
+            <label for="merchNameInput">Business / Store Name</label>
+            <input id="merchNameInput" type="text" placeholder="e.g. Campus Snack Hub">
+          </div>
+          <div class="field">
+            <label for="merchCategoryInput">Business Category</label>
+            <select id="merchCategoryInput">
+              <option value="Food &amp; Beverage">Food &amp; Beverage</option>
+              <option value="Books &amp; Stationery">Books &amp; Stationery</option>
+              <option value="Groceries">Groceries</option>
+              <option value="Transit">Transit</option>
+              <option value="Retail">Retail</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="merchEmailInput">Business Email</label>
+            <input id="merchEmailInput" type="text" placeholder="e.g. owner@store.in">
+          </div>
+          <div class="field">
+            <label for="merchMobileInput">Business Contact Mobile (10 digits)</label>
+            <input id="merchMobileInput" type="tel" maxlength="10" placeholder="e.g. 9876501234">
+          </div>
+          <div class="field">
+            <label for="merchGstinInput">15-Character GSTIN</label>
+            <input id="merchGstinInput" type="text" maxlength="15" placeholder="e.g. 29ABCDE1234F1Z5" style="text-transform: uppercase;">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="merchPasswordInput">Merchant Security Passkey</label>
+          <div class="input-row">
+            <input id="merchPasswordInput" type="password" minlength="6" placeholder="Minimum 6 characters" required>
+            <button type="button" id="toggleMerchPwBtn" class="btn btn-outline">Show</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" id="merchSubmitBtn" class="btn btn-emerald">
+            Merchant Login &rarr;
+          </button>
+          <button type="button" id="fillDemoMerchBtn" class="btn btn-outline">
+            Fill Demo Merchant
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="/js/camera.js"></script>
+  <script src="/js/face.js"></script>
+  <script src="/js/gesture.js"></script>
+  <script src="/js/palm.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

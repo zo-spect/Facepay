@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Host Administration Console</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Icon" width="40" height="40" style="border-radius:10px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/activate">Login</a>
+        <a class="nav-link" href="/terminal.html">Scan &amp; Pay</a>
+        <a class="nav-link" href="/qr.html">QR Pay</a>
+        <a class="nav-link" href="/dashboard.html">Wallet</a>
+        <a class="nav-link" href="/profile.html">Profile</a>
+        <a class="nav-link active" href="/database.html">Admin</a>
+        <button id="hostLogoutBtn" class="nav-btn hidden" type="button">Host Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Host Authentication Gate (shown until Host signs in) -->
+    <section id="hostLoginSection" class="card" style="max-width: 540px; margin: 24px auto;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+        <img src="/assets/facepay-icon.svg" alt="FacePay" width="42" height="42">
+        <div>
+          <span class="badge badge-warn">HOST RESTRICTED</span>
+          <h1 style="margin:4px 0 0;">Host Database Login</h1>
+        </div>
+      </div>
+      <p class="lead">
+        Only the Host Administrator can view Customer &amp; Merchant database records, inspect stored pictures, or remove the database.
+      </p>
+
+      <div id="hostLoginAlert" class="alert hidden"></div>
+
+      <form id="hostLoginForm" novalidate>
+        <div class="field">
+          <label for="hostIdInput">Host ID</label>
+          <input id="hostIdInput" type="text" placeholder="Enter Host ID (e.g. rickey)" required>
+        </div>
+
+        <div class="field">
+          <label for="hostPwInput">Host Password</label>
+          <div class="input-row">
+            <input id="hostPwInput" type="password" placeholder="Enter Host Password" required>
+            <button type="button" id="toggleHostPwBtn" class="btn btn-outline">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" id="hostLoginBtn" class="btn btn-primary btn-block">
+          Unlock Host Database Console &rarr;
+        </button>
+      </form>
+    </section>
+
+    <!-- Host Authenticated Console -->
+    <div id="hostConsoleSection" class="hidden">
+      <section class="card" style="margin-bottom: 22px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;">
+          <div>
+            <span class="badge badge-ok" id="hostBadge">HOST VERIFIED</span>
+            <h1 style="margin-top:6px;">FacePay Database Console</h1>
+            <p class="lead" style="margin-bottom:8px;">
+              Host-only view of Customer &amp; Merchant logins, stored biometric pictures, Wallets/Banks, transactions, and audit logs.
+            </p>
+            <div class="mono" style="font-size:0.82rem; color:var(--muted);">
+              SQLite File: <span id="dbPathVal" style="color:var(--navy); font-weight:700;">Loading...</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="refreshDbBtn" class="btn btn-primary">Refresh Database</button>
+            <button type="button" id="exportDbBtn" class="btn btn-outline">Export JSON Snapshot</button>
+          </div>
+        </div>
+
+        <div id="dbAlert" class="alert hidden" style="margin-top:14px;"></div>
+
+        <div id="dbRemovedBanner" class="card-subtle hidden" style="margin-top:16px; border-color: rgba(248,113,113,0.45);">
+          <strong style="color:var(--danger);">Database File Removed</strong>
+          <p style="margin:6px 0 12px; font-size:0.9rem; color:var(--muted);">
+            The SQLite database file has been deleted from disk. You can re-initialize a fresh empty database anytime.
+          </p>
+          <button type="button" id="reinitDbBtn" class="btn btn-emerald">Initialize Fresh Database</button>
+        </div>
+
+        <div class="chip-row" id="dbCountsRow" style="margin-top:16px;"></div>
+
+        <div class="kpi-grid" style="margin-top:16px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Enrolled Customers</div>
+            <div class="kpi-value mono" id="admKpiCustomers">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Verified NR Volume</div>
+            <div class="kpi-value mono" id="admKpiVolume">0.00 NR</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Alerts</div>
+            <div class="kpi-value mono" id="admKpiAlerts">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Locked / Suspended</div>
+            <div class="kpi-value mono" id="admKpiLocked">0</div>
+          </div>
+        </div>
+      </section>
+
+      <div id="dbTablesContainer">
+        <!-- Security Alerts Operations -->
+        <section class="card" style="margin-bottom: 22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <h2 style="margin:0;">Security Alerts &amp; Fraud Triage (<span id="alertCount">0</span>)</h2>
+            <select id="admAlertSeverityFilter" style="max-width:190px; padding:8px 10px; font-size:0.86rem;">
+              <option value="ALL">All Severities</option>
+              <option value="HIGH">HIGH Only</option>
+              <option value="MEDIUM">MEDIUM Only</option>
+              <option value="LOW">LOW Only</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alert ID</th>
+                  <th>Severity</th>
+                  <th>Category</th>
+                  <th>User ID</th>
+                  <th>Message</th>
+                  <th>Time (UTC)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admAlertBody">
+                <tr><td colspan="7" style="color:var(--muted);">Loading security alerts...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom: 22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <h2 style="margin:0;">Customer Accounts, Templates &amp; Access Controls (<span id="custCount">0</span>)</h2>
+            <input id="custSearch" type="text" placeholder="Search customer name, ID, or mobile..." style="max-width:290px;">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Biometric</th>
+                  <th>User ID</th>
+                  <th>Name</th>
+                  <th>Mobile</th>
+                  <th>Status</th>
+                  <th>KYC / Aadhaar</th>
+                  <th>NR Wallet</th>
+                  <th>Created (UTC)</th>
+                  <th>Admin Control</th>
+                </tr>
+              </thead>
+              <tbody id="custTableBody">
+                <tr><td colspan="9" style="color:var(--muted);">Loading customers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom: 22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <h2 style="margin:0;">Merchant Login &amp; Settlement Records (<span id="merchCount">0</span>)</h2>
+            <input id="merchSearch" type="text" placeholder="Search merchant name, ID, or email..." style="max-width:290px;">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Merchant ID</th>
+                  <th>Business Name</th>
+                  <th>Category</th>
+                  <th>Email</th>
+                  <th>Mobile</th>
+                  <th>GSTIN</th>
+                  <th>Passkey Hash</th>
+                  <th>NR Wallet</th>
+                  <th>Status</th>
+                  <th>Control</th>
+                </tr>
+              </thead>
+              <tbody id="merchTableBody">
+                <tr><td colspan="10" style="color:var(--muted);">Loading merchants...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="grid-equal" style="margin-bottom: 22px;">
+          <section class="card">
+            <h2>Recent Transactions (<span id="txnCount">0</span>)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>TXN ID</th>
+                    <th>Customer</th>
+                    <th>Merchant</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dbTxnBody">
+                  <tr><td colspan="5" style="color:var(--muted);">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Security Audit Logs (<span id="logCount">0</span>)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Actor ID</th>
+                    <th>Event</th>
+                    <th>Result</th>
+                    <th>Time (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody id="dbLogBody">
+                  <tr><td colspan="4" style="color:var(--muted);">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Admin Demo Token Management -->
+        <section class="card" style="margin-bottom: 22px;">
+          <h2>Demo NR Token Management</h2>
+          <form id="adminTokenAdjustForm" class="grid-equal" style="align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="admTokUserId">Customer FacePay ID</label>
+              <input id="admTokUserId" type="text" placeholder="e.g. USR-..." required>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="admTokDelta">Token Delta (+credit / -debit NR)</label>
+              <input id="admTokDelta" type="number" step="1" placeholder="e.g. 500 or -100" required>
+            </div>
+            <div class="field" style="margin-bottom:0; grid-column: 1 / -1;">
+              <label for="admTokReason">Audit Reason</label>
+              <input id="admTokReason" type="text" maxlength="160" placeholder="Demo testing adjustment" required>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-emerald">Apply Demo Token Adjustment</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Host Danger Zone: Remove Database -->
+        <section class="card" style="border-color: rgba(248, 113, 113, 0.45);">
+          <h2 style="color: var(--danger);">Host Danger Zone &mdash; Remove Database</h2>
+          <p class="lead" style="margin-bottom:14px;">
+            Permanently delete <span class="mono">facepay.db</span> from disk. This removes all customer accounts, stored pictures, Aadhaar KYC records, wallets, transactions, and custom merchants.
+          </p>
+          <form id="removeDbForm" class="grid-equal" style="align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="removeConfirmText">Type <span class="mono">REMOVE</span> to confirm</label>
+              <input id="removeConfirmText" type="text" placeholder="REMOVE" required>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="removeHostPw">Re-enter Host Password</label>
+              <input id="removeHostPw" type="password" placeholder="Host Password" required>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" id="removeDbBtn" class="btn btn-danger">
+                Remove Database Permanently
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/database.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Signed QR Settlement</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Icon" width="42" height="42" style="border-radius:11px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/terminal.html">Scan &amp; Pay</a>
+        <a class="nav-link active" href="/qr.html">QR Pay</a>
+        <a class="nav-link" href="/dashboard.html">Wallet</a>
+        <a class="nav-link" href="/profile.html">Profile</a>
+        <a class="nav-link" href="/merchant.html">Merchant</a>
+        <a class="nav-link" href="/database.html">Admin</a>
+        <button id="logoutBtn" class="nav-btn" type="button">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="classic-page-hero">
+      <span class="editorial-kicker">Cryptographic Instruments</span>
+      <h1>Signed QR Payments</h1>
+      <p>Issue HMAC-SHA256 authenticated payment requests or verify an incoming code prior to biometric authorization.</p>
+    </div>
+
+    <div id="qrAlert" class="alert hidden"></div>
+
+    <div class="grid-equal">
+      <!-- Left Card: Generate Signed Receive QR -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <h1 style="margin:0; font-size:1.45rem;">Receive via Signed QR</h1>
+          <span class="badge badge-info">HMAC-SHA256</span>
+        </div>
+        <p class="lead" style="margin-bottom:16px;">
+          Generate a tamper-proof FacePay QR linked to your verified Customer or Merchant wallet.
+        </p>
+
+        <div class="field">
+          <label for="qrAmountInput">Requested Amount (NR Coins — Optional)</label>
+          <input id="qrAmountInput" type="number" min="1" max="25000" step="1" placeholder="Leave blank for open amount">
+          <div class="chip-row">
+            <button type="button" class="chip qr-amt-chip" data-amt="100">100 NR</button>
+            <button type="button" class="chip qr-amt-chip" data-amt="250">250 NR</button>
+            <button type="button" class="chip qr-amt-chip" data-amt="500">500 NR</button>
+            <button type="button" class="chip qr-amt-chip" data-amt="">Open Amount</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button type="button" id="generateQrBtn" class="btn btn-primary">Generate Signed QR</button>
+          <button type="button" id="copyQrTokenBtn" class="btn btn-outline hidden">Copy Signed Token</button>
+        </div>
+
+        <div id="qrPreviewCard" class="card-subtle hidden" style="text-align:center;">
+          <div id="qrSvgHost" style="display:inline-block; padding:12px; background:#fff; border:1px solid var(--gold); border-radius:4px; margin-bottom:12px;"></div>
+          <div style="font-weight:700; font-size:1.02rem; color:var(--navy);" id="qrOwnerLabel">-</div>
+          <div class="mono" style="font-size:0.82rem; color:var(--muted); margin-top:4px;" id="qrMetaLine">-</div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;" id="qrExpiryLine">Expires in 15m</div>
+        </div>
+      </section>
+
+      <!-- Right Card: Scan / Resolve QR & Pay -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <h2 style="margin:0; font-size:1.45rem;">Scan or Verify QR to Pay</h2>
+          <span class="badge badge-ok">ANTI-TAMPER</span>
+        </div>
+        <p class="lead" style="margin-bottom:16px;">
+          Scan a FacePay QR with your webcam or paste a signed QR payload to verify recipient before biometric payment.
+        </p>
+
+        <div class="camera-frame" style="min-height:220px; aspect-ratio:16/9;">
+          <video id="qrVideo" autoplay muted playsinline class="hidden"></video>
+          <div id="qrCamPlaceholder" style="text-align:center; padding:16px;">
+            <div style="font-weight:600; margin-bottom:4px;">QR Scanner Idle</div>
+            <div style="font-size:0.83rem; opacity:0.8;">Enable webcam for BarcodeDetector live scan or paste signed payload below.</div>
+          </div>
+          <div class="scan-line hidden" id="qrScanLine"></div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" id="startQrCamBtn" class="btn btn-outline">Start QR Scanner</button>
+          <button type="button" id="stopQrCamBtn" class="btn btn-outline hidden">Stop Scanner</button>
+        </div>
+
+        <div class="field">
+          <label for="qrPasteInput">Signed QR Payload</label>
+          <input id="qrPasteInput" type="text" placeholder='Paste signed QR JSON {"v":1,"qr_id":...}' class="mono" style="font-size:0.82rem;">
+        </div>
+
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button type="button" id="resolveQrBtn" class="btn btn-emerald">Verify QR Signature</button>
+          <button type="button" id="testTamperQrBtn" class="btn btn-danger">Test Tamper Alert</button>
+        </div>
+
+        <div id="resolvedQrCard" class="card-subtle hidden" style="border-color:rgba(16,185,129,0.5);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="badge badge-ok">SIGNATURE VERIFIED</span>
+            <span class="mono" style="font-size:0.78rem; color:var(--muted);" id="resQrId">-</span>
+          </div>
+          <div class="kv-list" style="margin-bottom:14px;">
+            <div class="kv-item">
+              <span class="kv-label">Recipient Type</span>
+              <span class="kv-val mono" id="resQrType">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Recipient Name</span>
+              <span class="kv-val" id="resQrName">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Target ID</span>
+              <span class="kv-val mono" id="resQrTarget">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">QR Amount</span>
+              <span class="kv-val mono" id="resQrAmount">-</span>
+            </div>
+          </div>
+          <button type="button" id="proceedQrPayBtn" class="btn btn-primary" style="width:100%;">
+            Proceed to Biometric Checkout &rarr;
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/camera.js"></script>
+  <script src="/js/qr_lib.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/qr.js"></script>
+</body>
+</html>

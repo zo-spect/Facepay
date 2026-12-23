@@ -1,0 +1,53 @@
+{
+  "name": "FacePay — Biometric Wallet & Payments",
+  "short_name": "FacePay",
+  "description": "Biometric Face, Palm & Gesture Payments with NR Coin Wallet & Signed QR Checkout.",
+  "start_url": "/activate",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#04090d",
+  "theme_color": "#04090d",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/facepay-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan & Pay",
+      "short_name": "Pay",
+      "url": "/terminal.html",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "QR Pay",
+      "short_name": "QR",
+      "url": "/qr.html",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "NR Wallet",
+      "short_name": "Wallet",
+      "url": "/dashboard.html",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

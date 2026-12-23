@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Private Payment Terminal</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Icon" width="42" height="42" style="border-radius:11px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/activate">Login</a>
+        <a class="nav-link" href="/kyc.html">KYC</a>
+        <a class="nav-link" href="/enroll.html">Enroll</a>
+        <a class="nav-link active" href="/terminal.html">Scan &amp; Pay</a>
+        <a class="nav-link" href="/qr.html">QR Pay</a>
+        <a class="nav-link" href="/dashboard.html">Wallet</a>
+        <a class="nav-link" href="/profile.html">Profile</a>
+        <a class="nav-link" href="/database.html">Admin</a>
+        <button id="logoutBtn" class="nav-btn hidden" type="button">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="classic-page-hero">
+      <span class="editorial-kicker">Private Settlement Terminal</span>
+      <h1>Multimodal Biometric Checkout</h1>
+      <p>Identify an enrolled patron by facial geometry, designate the recipient, and authorize settlement through verified palm and gesture confirmation.</p>
+    </div>
+
+    <div id="terminalAlert" class="alert hidden"></div>
+
+    <!-- Recently Logged-In Customers Strip -->
+    <section class="card" style="margin-bottom: 22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Recently Logged-In Customers</h2>
+          <div style="font-size:0.82rem; color:var(--muted);">
+            Verified enrolled customers signed in recently (privacy-safe initials &amp; IDs).
+          </div>
+        </div>
+        <button type="button" id="refreshRecentBtn" class="btn btn-outline">Refresh</button>
+      </div>
+      <div id="recentCustomersGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px;">
+        <div class="card-subtle" style="color:var(--muted); font-size:0.86rem;">Loading recent customers...</div>
+      </div>
+    </section>
+
+    <div class="grid-equal">
+      <!-- Left Column: Live Face Scan (Payer + Receiver) -->
+      <section class="card">
+        <h2>1. Live Camera Scanner</h2>
+        <div class="camera-frame">
+          <video id="termVideo" autoplay muted playsinline class="hidden"></video>
+          <canvas id="termOverlayCanvas" class="gesture-overlay-canvas"></canvas>
+          <div id="termCamPlaceholder" style="text-align:center; padding: 18px;">
+            <div style="font-weight:600; margin-bottom:4px;">Live Camera Idle</div>
+            <div style="font-size:0.83rem; opacity:0.8;">Enable Webcam for 3D FacePay, PalmPay &amp; GesturePay live scanning.</div>
+          </div>
+          <div class="face-guide" id="termStaticGuide"></div>
+          <div id="termScanLine" class="scan-line hidden"></div>
+        </div>
+        <div id="termLiveOverlayStatus" class="hint hidden" style="margin-bottom:10px; font-weight:600; color:var(--emerald);"></div>
+
+        <div id="termChallengeBox" class="card-subtle hidden" style="margin-bottom:12px; border-left:3px solid var(--gold);">
+          <div style="font-family:var(--font-sans); font-size:0.7rem; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:0.12em;">Liveness Prompt</div>
+          <div id="termChallengePrompt" style="font-weight:700; color:var(--navy); margin-top:3px;">-</div>
+        </div>
+
+        <div class="field hidden" id="termCamSelectWrap" style="margin-bottom:10px;">
+          <label for="termCamSelect">Camera Device</label>
+          <select id="termCamSelect"></select>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button type="button" id="termStartCamBtn" class="btn btn-outline">Enable Webcam</button>
+          <button type="button" id="termScanLiveBtn" class="btn btn-primary" disabled>
+            Scan Payer Live
+          </button>
+          <button type="button" id="termDemoAuthBtn" class="btn btn-emerald">
+            Demo Scan Payer
+          </button>
+          <button type="button" id="termSpoofTestBtn" class="btn btn-outline">
+            Test Spoof Block
+          </button>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label for="demoProfileSelect">Demo Payer / Receiver Selector</label>
+          <select id="demoProfileSelect">
+            <option value="">Loading enrolled profiles...</option>
+          </select>
+        </div>
+
+        <!-- Identified Payer Card -->
+        <div id="faceMatchBox" class="card-subtle hidden" style="border-color: rgba(16,185,129,0.45);">
+          <div style="display:flex; gap:14px; align-items:center; margin-bottom:12px; flex-wrap:wrap;">
+            <img id="matchedPhotoImg" src="" alt="Matched Person Picture" class="hidden" style="width:96px; height:72px; object-fit:cover; border-radius:10px; border:2px solid var(--emerald);">
+            <div>
+              <span class="badge badge-ok" id="matchBadge">PAYER IDENTIFIED</span>
+              <div id="matchedName" style="font-size:1.1rem; font-weight:700; margin-top:4px;">-</div>
+              <div class="mono" id="matchedScores" style="font-size:0.78rem; color:var(--muted);">-</div>
+            </div>
+          </div>
+          <div class="kv-list">
+            <div class="kv-item">
+              <span class="kv-label">FacePay ID</span>
+              <span class="kv-val mono" id="matchedUserId">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">NR Wallet Balance</span>
+              <span class="kv-val mono" style="color:var(--emerald);" id="matchedNrBalance">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Masked Mobile</span>
+              <span class="kv-val mono" id="matchedMobile">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Aadhaar KYC</span>
+              <span class="kv-val mono" id="matchedAadhaar">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Registered Gesture</span>
+              <span class="kv-val mono" id="matchedGesture">-</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Locate Receiver, Choose Wallet/Bank, Palm & Gesture Pay -->
+      <section class="card">
+        <h2>2. Choose Receiver &amp; Amount</h2>
+
+        <div class="role-tabs" style="margin-bottom:14px;">
+          <button type="button" id="recvTabCustomer" class="role-tab active">
+            Customer (Scan Live ID)
+          </button>
+          <button type="button" id="recvTabMerchant" class="role-tab">
+            Merchant
+          </button>
+        </div>
+
+        <!-- Receiver = Customer (Scan Live to Get Customer ID) -->
+        <div id="receiverCustomerBox" class="card-subtle" style="margin-bottom:14px;">
+          <div style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">
+            Scan the receiver's face live to locate their <strong>Customer ID</strong> and send tokens/coins to them.
+          </div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button type="button" id="scanRecvLiveBtn" class="btn btn-primary" disabled>
+              Scan Receiver Face Live
+            </button>
+            <button type="button" id="scanRecvDemoBtn" class="btn btn-outline">
+              Locate Receiver (Demo Scan)
+            </button>
+          </div>
+          <div id="receiverLocatedCard" class="hidden" style="display:flex; gap:12px; align-items:center; padding-top:10px; border-top:1px dashed var(--border);">
+            <img id="recvPhotoImg" src="" alt="Receiver Picture" class="hidden" style="width:72px; height:54px; object-fit:cover; border-radius:8px; border:2px solid var(--primary);">
+            <div>
+              <span class="badge badge-ok">RECEIVER LOCATED</span>
+              <div style="font-weight:700; margin-top:3px;" id="recvName">-</div>
+              <div class="mono" style="font-size:0.84rem; color:var(--navy);">
+                Customer ID: <strong id="recvUserId">-</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Receiver = Merchant -->
+        <div id="receiverMerchantBox" class="field hidden">
+          <label for="merchantSelect">Select Merchant</label>
+          <select id="merchantSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="amountInput">Amount / Tokens / Coins (NR)</label>
+          <input id="amountInput" type="number" min="1" max="25000" step="1" value="100">
+          <div class="chip-row">
+            <button type="button" class="chip" data-amt="50">50 NR</button>
+            <button type="button" class="chip" data-amt="100">100 NR</button>
+            <button type="button" class="chip" data-amt="250">250 NR</button>
+            <button type="button" class="chip" data-amt="500">500 NR</button>
+          </div>
+          <div class="hint" id="limitHint">Per-txn cap: 25,000 NR &bull; Daily cap: 50,000 NR</div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin: 16px 0;">
+
+        <h2>3. Pay via NR Wallet or Linked Bank</h2>
+        <div id="accountsContainer" class="account-cards" style="margin-bottom:16px;">
+          <div class="card-subtle" style="color:var(--muted); font-size:0.9rem;">
+            Scan your face in Step 1 to unlock your <strong>NR Coin Wallet</strong> and <strong>Linked Banks</strong>.
+          </div>
+        </div>
+
+        <h2>4. Verify Palm Impression &amp; Gesture to Pay</h2>
+        <div class="card-subtle" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;" id="payPalmStatus">Palm Impression Required</div>
+              <div style="font-size:0.78rem; color:var(--muted);" id="payPalmHint">
+                Verify your palm impression before performing your gesture.
+              </div>
+            </div>
+            <div class="input-row" style="gap:8px;">
+              <input id="palmMobileInput" type="tel" maxlength="10" placeholder="Mobile for Palm Sensor" style="width:198px; padding:8px 10px; font-size:0.84rem;">
+              <button type="button" id="verifyPayPalmBtn" class="btn btn-outline" disabled>
+                Verify Palm
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint" style="margin-bottom:10px; font-size:0.78rem; color:var(--muted);">
+          NR is an internal demonstration token (not real currency or UPI money). Never authorizes on face or gesture alone.
+        </div>
+
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" id="termStartGestureCamBtn" class="btn btn-outline" disabled>
+            Verify Gesture Live
+          </button>
+          <span id="termGestureLiveBadge" class="badge badge-info hidden">IDLE</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary pay-gesture-btn" data-gesture="OPEN_PALM" disabled>
+            Open Palm &mdash; Start
+          </button>
+          <button type="button" class="btn btn-emerald pay-gesture-btn" data-gesture="THUMBS_UP" disabled>
+            Thumbs Up &mdash; Confirm
+          </button>
+          <button type="button" id="openHistoryGestureBtn" class="btn btn-outline">
+            Peace &mdash; History
+          </button>
+          <button type="button" id="cancelGestureBtn" class="btn btn-danger" disabled>
+            Closed Fist &mdash; Cancel
+          </button>
+        </div>
+
+        <div id="receiptCard" class="card-subtle receipt-card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="color:var(--emerald); font-size:1.02rem;">Payment Receipt</strong>
+            <span class="badge badge-ok" id="receiptStatus">SUCCESS</span>
+          </div>
+          <div class="kv-list">
+            <div class="kv-item">
+              <span class="kv-label">Transaction ID</span>
+              <span class="kv-val mono" id="rcptTxnId">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Receiver</span>
+              <span class="kv-val" id="rcptMerchant">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Paid Using</span>
+              <span class="kv-val" id="rcptAccount">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Amount / Tokens</span>
+              <span class="kv-val mono" id="rcptAmount">-</span>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Gesture Used</span>
+              <span class="kv-val mono" id="rcptGesture">-</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/camera.js"></script>
+  <script src="/js/face.js"></script>
+  <script src="/js/gesture.js"></script>
+  <script src="/js/palm.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/terminal.js"></script>
+</body>
+</html>

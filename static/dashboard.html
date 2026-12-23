@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Client Ledger &amp; Audit</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Icon" width="40" height="40" style="border-radius:10px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/terminal.html">Scan &amp; Pay</a>
+        <a class="nav-link" href="/qr.html">QR Pay</a>
+        <a class="nav-link active" href="/dashboard.html">Wallet</a>
+        <a class="nav-link" href="/profile.html">Profile</a>
+        <a class="nav-link" href="/enroll.html">Face Enroll</a>
+        <a class="nav-link" href="/merchant.html">Merchant</a>
+        <a class="nav-link" href="/database.html">Admin</a>
+        <button id="logoutBtn" class="nav-btn" type="button">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="classic-page-hero">
+      <span class="editorial-kicker">Client Account Overview</span>
+      <h1>Private Ledger &amp; Biometric Status</h1>
+      <p>Review your verified identity profile, internal NR demonstration token balance, authentication history, and bilingual VoicePay concierge.</p>
+    </div>
+
+    <!-- Quick-Action Launcher -->
+    <div class="app-quick-dock" aria-label="Quick Actions">
+      <a class="quick-tile" href="/terminal.html">
+        <span class="quick-tile-icon">I</span>
+        <span>Terminal</span>
+      </a>
+      <a class="quick-tile" href="/qr.html">
+        <span class="quick-tile-icon">II</span>
+        <span>QR Ledger</span>
+      </a>
+      <a class="quick-tile" href="/enroll.html">
+        <span class="quick-tile-icon">III</span>
+        <span>Enrollment</span>
+      </a>
+      <a class="quick-tile" href="/profile.html">
+        <span class="quick-tile-icon">IV</span>
+        <span>Security</span>
+      </a>
+    </div>
+
+    <!-- Fintech Overview Strip -->
+    <div class="kpi-grid" style="margin-bottom:22px;">
+      <div class="kpi-card">
+        <div class="kpi-label">NR Coin Balance</div>
+        <div class="kpi-value mono" id="kpiWalletBal">0.00 NR</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Daily Cap Remaining</div>
+        <div class="kpi-value mono" id="kpiDailyRem">50,000 NR</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Transactions</div>
+        <div class="kpi-value mono" id="kpiTxnCount">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Security Alerts</div>
+        <div class="kpi-value mono" id="kpiAlertCount">0</div>
+      </div>
+    </div>
+
+    <div class="grid-equal" style="margin-bottom: 22px;">
+      <section class="card">
+        <h2>Identity &amp; Aadhaar KYC Vault</h2>
+        <div class="kv-list">
+          <div class="kv-item">
+            <span class="kv-label">Name</span>
+            <span class="kv-val" id="dashName">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">FacePay ID</span>
+            <span class="kv-val mono" style="color:var(--navy);" id="dashFacePayId">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Masked Mobile</span>
+            <span class="kv-val mono" id="dashMobile">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Date of Birth</span>
+            <span class="kv-val mono" id="dashDob">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">KYC Status</span>
+            <span class="kv-val" id="dashKycStatus">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Masked Aadhaar</span>
+            <span class="kv-val mono" id="dashAadhaar">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">KYC Reference Token</span>
+            <span class="kv-val mono" id="dashKycRef">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">FacePay Status</span>
+            <span class="kv-val mono" id="dashBio">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">PalmPay Status</span>
+            <span class="kv-val mono" id="dashPalmStatus">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">GesturePay Status</span>
+            <span class="kv-val mono" id="dashGestureStatus">-</span>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:10px; font-size:0.78rem; color:var(--muted);">
+          NR is an internal project demonstration token — not real currency or UPI money.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>NR Token Wallet &amp; Daily Limits</h2>
+        <div id="walletAlert" class="alert hidden"></div>
+        <div class="kv-list" style="margin-bottom: 14px;">
+          <div class="kv-item">
+            <span class="kv-label">Spent Today</span>
+            <span class="kv-val mono" id="dashSpent">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Remaining Daily Limit</span>
+            <span class="kv-val mono" id="dashRemaining">-</span>
+          </div>
+        </div>
+        <div id="dashAccounts" class="account-cards"></div>
+        <div id="topupBox" class="btn-row hidden" style="margin-top: 14px;">
+          <button type="button" id="topup500Btn" class="btn btn-outline">+500 NR Coins</button>
+          <button type="button" id="topup1000Btn" class="btn btn-emerald">+1,000 NR Coins</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Zo VoicePay Assistant (English + Telugu) -->
+    <section class="card" style="margin-bottom: 22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;">Zo VoicePay Assistant (English &amp; &#3108;&#3142;&#3122;&#3137;&#3095;&#3137;)</h2>
+          <div style="font-size:0.8rem; color:var(--muted);">
+            Voice prepares actions only — explicit biometric confirmation is always required before payment.
+          </div>
+        </div>
+        <select id="voiceLangSelect" style="width:150px; padding:6px 10px; font-size:0.82rem;">
+          <option value="en-IN">English (en-IN)</option>
+          <option value="te-IN">Telugu (te-IN)</option>
+        </select>
+      </div>
+      <form id="voiceCommandForm" class="input-row" style="margin-bottom:10px;">
+        <input id="voiceCommandInput" type="text" placeholder="Try: 'Show my NR balance', 'Pay 100 NR', 'Find a merchant', or 'నా NR బ్యాలెన్స్ చూపించు'">
+        <button type="button" id="voiceMicBtn" class="btn btn-outline">Speak</button>
+        <button type="submit" id="voiceSendBtn" class="btn btn-primary">Send</button>
+      </form>
+      <div class="chip-row" style="margin-bottom:10px;">
+        <button type="button" class="chip voice-quick-chip" data-cmd="Show my NR balance">Show NR Balance</button>
+        <button type="button" class="chip voice-quick-chip" data-cmd="Show my recent transactions">Recent Transactions</button>
+        <button type="button" class="chip voice-quick-chip" data-cmd="Pay 100 NR to Campus Bean Cafe">Prepare 100 NR Pay</button>
+        <button type="button" class="chip voice-quick-chip" data-cmd="Find a merchant">Find Merchant</button>
+        <button type="button" class="chip voice-quick-chip" data-cmd="Cancel payment">Cancel Payment</button>
+      </div>
+      <div id="voiceReplyBox" class="card-subtle hidden" style="font-size:0.88rem;"></div>
+    </section>
+
+    <section class="card" style="margin-bottom: 22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+        <h2 style="margin:0;">Transaction History</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="txnSearchInput" type="text" placeholder="Search TXN ID or recipient..." style="width:210px; padding:8px 12px; font-size:0.86rem;">
+          <select id="txnStatusFilter" style="width:140px; padding:8px 10px; font-size:0.86rem;">
+            <option value="ALL">All Statuses</option>
+            <option value="SUCCESS">SUCCESS</option>
+            <option value="FAILED">FAILED</option>
+          </select>
+          <select id="txnTypeFilter" style="width:145px; padding:8px 10px; font-size:0.86rem;">
+            <option value="ALL">All Transfers</option>
+            <option value="SENT">Outgoing</option>
+            <option value="RECEIVED">Incoming P2P</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Counterparty</th>
+              <th>Wallet</th>
+              <th>Tokens</th>
+              <th>Gesture</th>
+              <th>Status</th>
+              <th>Time (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="txnTableBody">
+            <tr><td colspan="7" style="color:var(--muted);">Loading transactions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="txnReceiptModal" class="modal-backdrop hidden">
+      <div class="card modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0;">Transaction Receipt</h2>
+          <button type="button" id="closeReceiptModalBtn" class="btn btn-outline" style="padding:6px 12px;">Close</button>
+        </div>
+        <div id="txnReceiptBody" class="kv-list"></div>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Security &amp; Authentication Audit Logs</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Event Type</th>
+              <th>Result</th>
+              <th>Detail</th>
+              <th>Terminal</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <tr><td colspan="6" style="color:var(--muted);">Loading audit logs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

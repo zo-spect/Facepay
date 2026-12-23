@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FacePay — Step III: Facial Enrollment</title>
+  <meta name="theme-color" content="#17243A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/facepay-icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/activate">
+        <img src="/assets/facepay-icon.svg" alt="FacePay Icon" width="40" height="40" style="border-radius:10px; display:block;">
+        <div>
+          <div class="brand-title">FacePay</div>
+          <div class="brand-sub">Biometric Identity &amp; Private Ledger</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/activate">Login</a>
+        <a class="nav-link" href="/kyc.html">KYC</a>
+        <a class="nav-link active" href="/enroll.html">Enroll</a>
+        <a class="nav-link" href="/terminal.html">Scan &amp; Pay</a>
+        <a class="nav-link" href="/qr.html">QR Pay</a>
+        <a class="nav-link" href="/dashboard.html">Wallet</a>
+        <a class="nav-link" href="/profile.html">Profile</a>
+        <a class="nav-link" href="/database.html">Admin</a>
+        <button id="logoutBtn" class="nav-btn" type="button">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="classic-page-hero">
+      <span class="editorial-kicker">Step III &mdash; Biometric Enrollment</span>
+      <h1>Facial Geometry Profile</h1>
+      <p>Generate an encrypted mathematical facial embedding with active liveness verification; raw camera photographs are immediately discarded.</p>
+    </div>
+    <div class="grid-2">
+      <section class="card">
+        <h1>Biometric Face Enrollment</h1>
+        <p class="lead">
+          Capture live face samples with liveness verification to generate an encrypted facial embedding linked to your KYC profile.
+        </p>
+
+        <div id="enrollAlert" class="alert hidden"></div>
+
+        <div class="camera-frame">
+          <video id="enrollVideo" autoplay muted playsinline class="hidden"></video>
+          <canvas id="enrollOverlayCanvas" class="gesture-overlay-canvas"></canvas>
+          <div id="cameraPlaceholder" style="text-align:center; padding: 20px;">
+            <div style="font-size:1.05rem; font-weight:600; margin-bottom:6px;">Camera Preview Idle</div>
+            <div style="font-size:0.84rem; opacity:0.8;">
+              Start your webcam for 3D Face Landmarker enrollment or use Demo Biometric Capture.
+            </div>
+          </div>
+          <div class="face-guide" id="enrollStaticGuide"></div>
+          <div id="enrollScanLine" class="scan-line hidden"></div>
+        </div>
+
+        <div id="enrollFaceLiveStatus" class="hint hidden" style="margin-bottom:10px; font-weight:600; color:var(--emerald);"></div>
+
+        <div class="checkbox-row" style="margin-bottom:12px;">
+          <input id="enrollConsentCheckbox" type="checkbox" checked>
+          <label for="enrollConsentCheckbox" style="margin:0; font-size:0.82rem; font-weight:500; cursor:pointer;">
+            I consent to storing an encrypted 64-d facial geometry template (no raw photos saved). I can revoke this template anytime.
+          </label>
+        </div>
+
+        <div id="livenessChallengeBox" class="card-subtle hidden" style="margin-bottom:12px; border-left:3px solid var(--gold);">
+          <div style="font-family:var(--font-sans); font-size:0.7rem; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:0.12em;">Active Liveness Prompt</div>
+          <div id="livenessChallengePrompt" style="font-weight:700; color:var(--navy); margin-top:4px;">Loading...</div>
+        </div>
+
+        <div class="field hidden" id="enrollCamSelectWrap" style="margin-bottom:10px;">
+          <label for="enrollCamSelect">Select Camera Device</label>
+          <select id="enrollCamSelect"></select>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="startCamBtn" class="btn btn-outline">Enable Webcam</button>
+          <button type="button" id="captureEnrollBtn" class="btn btn-primary" disabled>
+            Capture Live Face &amp; Enroll
+          </button>
+          <button type="button" id="demoEnrollBtn" class="btn btn-emerald">
+            Demo Face Scan &amp; Enroll
+          </button>
+        </div>
+        <div class="hint" style="margin-top:8px; font-size:0.8rem; color:var(--muted);">
+          Template-only enrollment: 4 live frames are processed into an encrypted 64-d math vector and raw photos are immediately discarded.
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Enrolled Biometric Status</h2>
+        <div id="enrolledPhotoWrap" class="hidden" style="margin-bottom:14px; text-align:center;">
+          <img id="enrolledPhotoImg" src="" alt="Enrolled Face Photo" style="width:160px; height:120px; object-fit:cover; border-radius:12px; border:2px solid var(--emerald);">
+        </div>
+        <div class="kv-list" style="margin-bottom: 16px;">
+          <div class="kv-item">
+            <span class="kv-label">User</span>
+            <span class="kv-val" id="enrollUserName">Loading...</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">KYC Reference</span>
+            <span class="kv-val mono" id="enrollKycRef">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Template Status</span>
+            <span class="kv-val" id="enrollTplStatus">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Template Version</span>
+            <span class="kv-val mono" id="enrollTplVer">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Liveness Score</span>
+            <span class="kv-val mono" id="enrollLiveness">-</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <a id="goTerminalBtn" href="/terminal.html" class="btn btn-primary hidden">
+            Open FacePay Terminal &rarr;
+          </a>
+          <button id="revokeTplBtn" type="button" class="btn btn-danger hidden">
+            Revoke Template
+          </button>
+        </div>
+
+        <div class="card-subtle" style="margin-top: 18px;">
+          <h3>Privacy-Preserving Biometrics</h3>
+          <p style="margin:0; font-size:0.85rem; color:var(--muted);">
+            Only a normalized mathematical embedding encrypted at rest is stored—never raw camera photographs. You can revoke and re-enroll your template anytime.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/js/camera.js"></script>
+  <script src="/js/face.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/enroll.js"></script>
+</body>
+</html>
