@@ -618,7 +618,7 @@ class TestEndToEndFlow(unittest.TestCase):
         unauth_rm, _ = self._request(
             "POST",
             "/api/database/remove",
-            {"confirm_text": "REMOVE", "confirm_password": "123"},
+                       {"confirm_text": "REMOVE", "confirm_password": TEST_HOST_PASSWORD},
         )
         self.assertEqual(unauth_rm, 401)
 
@@ -627,7 +627,7 @@ class TestEndToEndFlow(unittest.TestCase):
         bad_host, _ = self._request(
             "POST",
             "/api/host/login",
-            {"host_id": "rickey", "password": "WrongHostPassword"},
+                        {"host_id": TEST_HOST_ID, "password": "WrongHostPassword"},
         )
         self.assertEqual(bad_host, 401)
 
@@ -635,7 +635,7 @@ class TestEndToEndFlow(unittest.TestCase):
         host_status, host_res = self._request(
             "POST",
             "/api/host/login",
-            {"host_id": "rickey", "password": "123"},
+                       {"host_id": TEST_HOST_ID, "password": TEST_HOST_PASSWORD},
         )
         self.assertEqual(host_status, 200)
         self.assertEqual(host_res["role"], "HOST")
@@ -663,7 +663,7 @@ class TestEndToEndFlow(unittest.TestCase):
         rm_status, rm_res = self._request(
             "POST",
             "/api/database/remove",
-            {"confirm_text": "REMOVE", "confirm_password": "123"},
+                        {"confirm_text": "REMOVE", "confirm_password": TEST_HOST_PASSWORD},
         )
         self.assertEqual(rm_status, 200)
         self.assertTrue(rm_res["removed"])
@@ -850,7 +850,7 @@ class TestUpgradedSecurityAndFeatures(unittest.TestCase):
         # 5. Host Admin acknowledges alerts and toggles user status (SUSPENDED -> blocked -> ACTIVE)
         self.cookie = None
         h_st, _ = self._request(
-            "POST", "/api/host/login", {"host_id": "rickey", "password": "123"}
+                        "POST", "/api/host/login", {"host_id": TEST_HOST_ID, "password": TEST_HOST_PASSWORD}
         )
         self.assertEqual(h_st, 200)
         adm_al_st, adm_al = self._request("GET", "/api/admin/alerts")
@@ -1297,7 +1297,7 @@ class TestMultimodalUpgrades(unittest.TestCase):
 
         # 7. Admin merchant status + demo token adjustment
         self.cookie = None
-        self._req("POST", "/api/host/login", {"host_id": "rickey", "password": "123"})
+                self._req("POST", "/api/host/login", {"host_id": TEST_HOST_ID, "password": TEST_HOST_PASSWORD})
         ms_st, ms_res = self._req("POST", "/api/admin/merchant-status", {"merchant_id": "MERCH-BOOK-02", "status": "SUSPENDED"})
         self.assertEqual(ms_st, 200)
         self.assertEqual(ms_res["merchant"]["status"], "SUSPENDED")
