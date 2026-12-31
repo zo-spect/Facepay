@@ -47,5 +47,5 @@ MIN_LIVENESS_SCORE: float = 0.70
 
 HOST_ADMIN_ID: str = os.environ.get("FACEPAY_HOST_ID", "rickey")
 HOST_ADMIN_PASSWORD_HASH: str = _hash_host_secret(
-    os.environ.get("FACEPAY_HOST_PASSWORD", "Rickey@0105"), MASTER_KEY
+    os.environ.get("FACEPAY_HOST_PASSWORD", "123"), MASTER_KEY
 )
