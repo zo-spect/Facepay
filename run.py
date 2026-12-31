@@ -19,7 +19,7 @@ def main() -> None:
     host = os.environ.get("FACEPAY_HOST", HOST)
     port = int(os.environ.get("FACEPAY_PORT", str(PORT)))
     server = create_server(host=host, port=port)
-       if not os.environ.get("FACEPAY_HOST_PASSWORD"):
+    if not os.environ.get("FACEPAY_HOST_PASSWORD"):
         print("Notice: No FACEPAY_HOST_PASSWORD env var set; a temporary password was generated for this session.")
     print(f"FacePay Activation Gateway (new address): http://127.0.0.1:{port}/activate")
     if host == "0.0.0.0":
