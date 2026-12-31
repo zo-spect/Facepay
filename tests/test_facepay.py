@@ -8,7 +8,10 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+import os
 
+TEST_HOST_ID = os.environ.setdefault("FACEPAY_HOST_ID", "test-admin")
+TEST_HOST_PASSWORD = os.environ.setdefault("FACEPAY_HOST_PASSWORD", "test-only-password")
 from app.config import MASTER_KEY
 from app.security.encryption import (
     compute_verhoeff_digit,
@@ -615,7 +618,7 @@ class TestEndToEndFlow(unittest.TestCase):
         unauth_rm, _ = self._request(
             "POST",
             "/api/database/remove",
-            {"confirm_text": "REMOVE", "confirm_password": "Rickey@0105"},
+            {"confirm_text": "REMOVE", "confirm_password": "123"},
         )
         self.assertEqual(unauth_rm, 401)
 
@@ -632,7 +635,7 @@ class TestEndToEndFlow(unittest.TestCase):
         host_status, host_res = self._request(
             "POST",
             "/api/host/login",
-            {"host_id": "rickey", "password": "Rickey@0105"},
+            {"host_id": "rickey", "password": "123"},
         )
         self.assertEqual(host_status, 200)
         self.assertEqual(host_res["role"], "HOST")
@@ -660,7 +663,7 @@ class TestEndToEndFlow(unittest.TestCase):
         rm_status, rm_res = self._request(
             "POST",
             "/api/database/remove",
-            {"confirm_text": "REMOVE", "confirm_password": "Rickey@0105"},
+            {"confirm_text": "REMOVE", "confirm_password": "123"},
         )
         self.assertEqual(rm_status, 200)
         self.assertTrue(rm_res["removed"])
@@ -847,7 +850,7 @@ class TestUpgradedSecurityAndFeatures(unittest.TestCase):
         # 5. Host Admin acknowledges alerts and toggles user status (SUSPENDED -> blocked -> ACTIVE)
         self.cookie = None
         h_st, _ = self._request(
-            "POST", "/api/host/login", {"host_id": "rickey", "password": "Rickey@0105"}
+            "POST", "/api/host/login", {"host_id": "rickey", "password": "123"}
         )
         self.assertEqual(h_st, 200)
         adm_al_st, adm_al = self._request("GET", "/api/admin/alerts")
@@ -1294,7 +1297,7 @@ class TestMultimodalUpgrades(unittest.TestCase):
 
         # 7. Admin merchant status + demo token adjustment
         self.cookie = None
-        self._req("POST", "/api/host/login", {"host_id": "rickey", "password": "Rickey@0105"})
+        self._req("POST", "/api/host/login", {"host_id": "rickey", "password": "123"})
         ms_st, ms_res = self._req("POST", "/api/admin/merchant-status", {"merchant_id": "MERCH-BOOK-02", "status": "SUSPENDED"})
         self.assertEqual(ms_st, 200)
         self.assertEqual(ms_res["merchant"]["status"], "SUSPENDED")
