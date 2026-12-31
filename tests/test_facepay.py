@@ -1297,7 +1297,7 @@ class TestMultimodalUpgrades(unittest.TestCase):
 
         # 7. Admin merchant status + demo token adjustment
         self.cookie = None
-                self._req("POST", "/api/host/login", {"host_id": TEST_HOST_ID, "password": TEST_HOST_PASSWORD})
+        self._req("POST", "/api/host/login", {"host_id": TEST_HOST_ID, "password": TEST_HOST_PASSWORD})
         ms_st, ms_res = self._req("POST", "/api/admin/merchant-status", {"merchant_id": "MERCH-BOOK-02", "status": "SUSPENDED"})
         self.assertEqual(ms_st, 200)
         self.assertEqual(ms_res["merchant"]["status"], "SUSPENDED")
